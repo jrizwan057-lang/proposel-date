@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A Little Date Proposal 💕</title>
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0; min-height:100vh; font-family:Arial, sans-serif;
+  background:linear-gradient(135deg,#ffd6e7,#fff0f5,#ffe0ec);
+  display:flex; align-items:center; justify-content:center; overflow:hidden;
+  color:#5a2942;
+}
+.card{
+  width:min(92%,430px); background:rgba(255,255,255,.94);
+  border-radius:28px; padding:32px 26px; text-align:center;
+  box-shadow:0 20px 60px rgba(130,45,85,.2); position:relative; z-index:2;
+}
+.heart{font-size:55px; animation:pulse 1.2s infinite}
+@keyframes pulse{50%{transform:scale(1.12)}}
+h1{margin:8px 0 12px;font-size:28px}
+p{line-height:1.5}
+input,select{
+  width:100%; padding:14px 15px; margin:9px 0;
+  border:2px solid #f3bdd2; border-radius:14px; outline:none;
+  font-size:16px; background:#fff;
+}
+button{
+  border:0; border-radius:14px; padding:13px 22px; font-size:16px;
+  font-weight:bold; cursor:pointer; transition:.2s;
+}
+.primary{background:#e94f87;color:white;width:100%;margin-top:12px}
+.primary:hover{transform:translateY(-2px);background:#d93d77}
+.yes{background:#e94f87;color:#fff}
+.no{background:#eee;color:#555;position:relative}
+.actions{display:flex;justify-content:center;gap:18px;margin-top:25px;min-height:55px}
+.hidden{display:none!important}
+.choice-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:15px}
+.place{
+  background:#fff0f5;border:2px solid #f5c4d7;color:#693149;
+}
+.place.selected{background:#e94f87;color:#fff;border-color:#e94f87}
+.summary{
+  background:#fff0f5;border-radius:18px;padding:15px;margin-top:18px;
+  text-align:left;line-height:1.8
+}
+.small{font-size:13px;color:#9a6077}
+.float{position:fixed;font-size:25px;animation:float 7s linear infinite;opacity:.65}
+@keyframes float{from{transform:translateY(110vh) rotate(0)}to{transform:translateY(-15vh) rotate(360deg)}}
+#noBtn{z-index:10}
+</style>
+</head>
+<body>
+
+<div class="float" style="left:8%;animation-delay:0s">💗</div>
+<div class="float" style="left:25%;animation-delay:2s">💕</div>
+<div class="float" style="left:70%;animation-delay:1s">💖</div>
+<div class="float" style="left:88%;animation-delay:4s">💗</div>
+
+<div class="card">
+  <section id="login">
+    <div class="heart">💌</div>
+    <h1>A Little Surprise...</h1>
+    <p>First, tell me a little about you 💕</p>
+    <input id="name" type="text" placeholder="Your name">
+    <input id="nickname" type="text" placeholder="Your cute nickname (optional)">
+    <button class="primary" onclick="start()">Continue 💗</button>
+  </section>
+
+  <section id="proposal" class="hidden">
+    <div class="heart">🥰</div>
+    <h1 id="hello"></h1>
+    <p>So... there's something I want to ask you.</p>
+    <h2>Do you wanna go on a date with me? ❤️</h2>
+    <div class="actions">
+      <button class="yes" onclick="showDate()">YES 💖</button>
+      <button class="no" id="noBtn">NO 🙈</button>
+    </div>
+    <p class="small">Hint: the “No” button is a little shy... 👀</p>
+  </section>
+
+  <section id="date" class="hidden">
+    <div class="heart">📅</div>
+    <h1>Yay! You said YES! 💕</h1>
+    <p>Now let's plan our date.</p>
+    <input id="dateInput" type="date">
+    <input id="timeInput" type="time">
+    <button class="primary" onclick="showPlaces()">Next → 💗</button>
+  </section>
+
+  <section id="places" class="hidden">
+    <div class="heart">📍</div>
+    <h1>Where should we go?</h1>
+    <p>Pick your favorite place 💕</p>
+    <div class="choice-grid">
+      <button class="place" onclick="pick(this,'☕ Cute Café')">☕ Cute Café</button>
+      <button class="place" onclick="pick(this,'🍕 Pizza Place')">🍕 Pizza Place</button>
+      <button class="place" onclick="pick(this,'🌳 Park')">🌳 Park</button>
+      <button class="place" onclick="pick(this,'🎬 Cinema')">🎬 Cinema</button>
+    </div>
+    <button class="primary" onclick="finish()">Confirm Date 💖</button>
+  </section>
+
+  <section id="final" class="hidden">
+    <div class="heart">🎉</div>
+    <h1>IT'S A DATE! ❤️</h1>
+    <p id="finalText"></p>
+    <div class="summary" id="summary"></div>
+    <p>Can't wait! 🥰💕</p>
+  </section>
+</div>
+
+<script>
+let userName="", selectedPlace="";
+
+function start(){
+  userName=document.getElementById("name").value.trim();
+  const nick=document.getElementById("nickname").value.trim();
+  if(!userName){alert("Please enter your name 💕");return}
+  document.getElementById("hello").textContent =
+    "Hey " + (nick || userName) + "! 💕";
+  swap("login","proposal");
+}
+
+function swap(a,b){
+  document.getElementById(a).classList.add("hidden");
+  document.getElementById(b).classList.remove("hidden");
+}
+
+function showDate(){
+  swap("proposal","date");
+}
+
+function showPlaces(){
+  const d=document.getElementById("dateInput").value;
+  const t=document.getElementById("timeInput").value;
+  if(!d || !t){alert("Please choose a date and time 💗");return}
+  swap("date","places");
+}
+
+function pick(btn,place){
+  document.querySelectorAll(".place").forEach(x=>x.classList.remove("selected"));
+  btn.classList.add("selected");
+  selectedPlace=place;
+}
+
+function finish(){
+  if(!selectedPlace){alert("Pick a place first 🥰");return}
+  const d=new Date(document.getElementById("dateInput").value+"T00:00:00");
+  const dateText=d.toLocaleDateString(undefined,{weekday:"long",year:"numeric",month:"long",day:"numeric"});
+  const time=document.getElementById("timeInput").value;
+  const timeText=new Date("1970-01-01T"+time).toLocaleTimeString([], {hour:"numeric",minute:"2-digit"});
+  document.getElementById("finalText").textContent =
+    "Okay " + userName + ", it's officially happening! 💕";
+  document.getElementById("summary").innerHTML =
+    "📅 <b>Date:</b> "+dateText+"<br>⏰ <b>Time:</b> "+timeText+
+    "<br>📍 <b>Place:</b> "+selectedPlace;
+  swap("places","final");
+  confetti();
+}
+
+const noBtn=document.getElementById("noBtn");
+function moveNo(){
+  const pad=20;
+  const maxX=Math.max(pad,window.innerWidth-noBtn.offsetWidth-pad);
+  const maxY=Math.max(pad,window.innerHeight-noBtn.offsetHeight-pad);
+  noBtn.style.position="fixed";
+  noBtn.style.left=(Math.random()*maxX)+"px";
+  noBtn.style.top=(Math.random()*maxY)+"px";
+}
+noBtn.addEventListener("mouseenter",moveNo);
+noBtn.addEventListener("touchstart",(e)=>{e.preventDefault();moveNo()});
+
+function confetti(){
+  for(let i=0;i<35;i++){
+    const x=document.createElement("div");
+    x.textContent=["💖","💕","💗","✨","🎉"][Math.floor(Math.random()*5)];
+    x.style.position="fixed";
+    x.style.left=Math.random()*100+"vw";
+    x.style.top="-30px";
+    x.style.fontSize=(18+Math.random()*18)+"px";
+    x.style.zIndex=99;
+    x.style.transition="transform 3s linear, opacity 3s";
+    document.body.appendChild(x);
+    requestAnimationFrame(()=>{
+      x.style.transform=`translateY(${110+Math.random()*30}vh) rotate(${Math.random()*720}deg)`;
+      x.style.opacity="0";
+    });
+    setTimeout(()=>x.remove(),3200);
+  }
+}
+</script>
+</body>
+</html>
